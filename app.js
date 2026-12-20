@@ -52,6 +52,7 @@ function decir(texto, despues) {
   if (volverAReproducir) pausaPropia();
   hablando = true;
   pararEscucha();
+  modoSonido('playback');
   $('mic').classList.add('speaking');
   const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'es-ES'; if (vozES) u.voice = vozES; u.rate = 1.0;
@@ -61,12 +62,19 @@ function decir(texto, despues) {
     $('mic').classList.remove('speaking');
     if (volverAReproducir) reproducirPropio();
     despues && despues();
-    if (manosLibres) setTimeout(escuchar, 300);
+    if (manosLibres && !despues) setTimeout(escuchar, 300);   // si después va a sonar un audio, no abrir el micrófono
   };
   u.onend = fin; u.onerror = fin;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
+
+// ---------- Modo de sonido del iPhone ----------
+// 'playback' = como música (sale por el coche); 'play-and-record' = micrófono abierto (iOS lo saca por el móvil)
+function modoSonido(tipo) {
+  try { if (navigator.audioSession && navigator.audioSession.type !== tipo) { navigator.audioSession.type = tipo; log('Modo de sonido: ' + tipo); } } catch (e) {}
+}
+const sonando = () => !!audio.src && !audio.paused && !audio.ended;
 
 // ---------- Oído (reconocimiento de voz de Safari) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -98,7 +106,8 @@ function crearRec() {
   };
 }
 function escuchar() {
-  if (!SR || escuchando || hablando || !manosLibres) return;
+  if (!SR || escuchando || hablando || !manosLibres || sonando()) return;   // nunca escuchar con el audio sonando
+  modoSonido('play-and-record');
   try { if (!rec) crearRec(); rec.start(); } catch (e) { log('No se pudo iniciar la escucha: ' + e.message); }
 }
 function pararEscucha() { try { rec && escuchando && rec.abort(); } catch (e) {} }
@@ -207,12 +216,16 @@ function pedirAudio(tema, tipo) {
 
 // ---------- Reproductor ----------
 let temaActual = null, tipoActual = null, marcado = false, pausaNuestra = false;
-function reproducirPropio() { audio.play().then(() => log('Reproduciendo')).catch(e => log('No se pudo reproducir: ' + e.message)); }
+function reproducirPropio() { pararEscucha(); modoSonido('playback'); audio.play().then(() => log('Reproduciendo')).catch(e => log('No se pudo reproducir: ' + e.message)); }
+
 function pausaPropia() { pausaNuestra = true; audio.pause(); }
 function pararAudio() { pausaPropia(); audio.removeAttribute('src'); audio.load(); $('now').textContent = 'Nada'; $('fill').style.width = '0'; }
 
 audio.addEventListener('pause', () => {
-  if (!pausaNuestra && audio.src && !audio.ended) log('⚠ El sistema ha pausado el audio (posible conflicto con el micrófono)');
+  if (!pausaNuestra && audio.src && !audio.ended) {
+    log('Pausa desde el coche o la pantalla de bloqueo');
+    if (manosLibres) decir('En pausa. Te escucho.');
+  }
   pausaNuestra = false;
 });
 audio.addEventListener('timeupdate', () => {
@@ -231,8 +244,14 @@ function mediaSession(titulo) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title: titulo, artist: 'Actualidad Tributaria',
     artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
-  navigator.mediaSession.setActionHandler('play', reproducirPropio);
-  navigator.mediaSession.setActionHandler('pause', pausaPropia);
+  const salto = seg => { if (audio.duration) audio.currentTime = Math.max(0, Math.min(audio.duration - 1, audio.currentTime + seg)); log('Salto ' + (seg > 0 ? '+' : '') + seg + ' s'); };
+  const h = (accion, fn) => { try { navigator.mediaSession.setActionHandler(accion, fn); } catch (e) {} };
+  h('play', () => { log('Play desde el coche'); reproducirPropio(); });
+  h('pause', () => audio.pause());                 // la pausa "externa" activa la escucha (ver evento pause)
+  h('nexttrack', () => salto(15));
+  h('previoustrack', () => salto(-15));
+  h('seekforward', () => salto(15));
+  h('seekbackward', () => salto(-15));
 }
 
 $('bPause').addEventListener('click', () => { if (!audio.src) return; audio.paused ? reproducirPropio() : pausaPropia(); });
