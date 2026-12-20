@@ -244,6 +244,6 @@ $('bReset').addEventListener('click', () => {
 // ---------- Arranque ----------
 pintarTemas();
 if (!SR) log('⚠ Este navegador no tiene reconocimiento de voz');
-log(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Abierta como app instalada' : 'Abierta en el navegador (instálala desde Compartir > Añadir a pantalla de inicio)');
+log(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '⚠ Abierta como app independiente: aquí el iPhone no deja usar el reconocimiento de voz. Borra el icono y vuelve a añadirlo desactivando «Abrir como app web».' : 'Abierta en Safari (correcto para la voz)');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => log('Service worker: ' + e.message));
 }

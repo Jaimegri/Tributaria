@@ -1,6 +1,6 @@
 // Service worker: guarda la "carcasa" de la app para que abra rápido.
 // Los audios NO se interceptan (Safari reproduce mejor el audio directo de la red).
-const CACHE = 'tributaria-v1';
+const CACHE = 'tributaria-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
