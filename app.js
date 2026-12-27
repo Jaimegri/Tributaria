@@ -155,7 +155,7 @@ function sesionMedia(p) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({
     title: p.titulo, artist: 'Actualidad Tributaria · ' + NOMBRE_TIPO[p.tipo],
-    artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
+    artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
   });
   const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
   h('play', () => audio.play().catch(() => {}));
