@@ -1,0 +1,69 @@
+name: Publicar app y audios
+
+# Se ejecuta cuando cambia contenido.json (lo actualiza la tarea diaria) o el código de la app.
+# No se ejecuta cuando el iPhone solo anota qué temas has escuchado.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['escuchados.json', 'INSTRUCCIONES_TAREA.md', 'README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Recuperar los audios ya generados (rama "audios")
+        run: |
+          mkdir -p audios
+          if git ls-remote --exit-code --heads origin audios; then
+            git fetch --depth=1 origin audios
+            git archive FETCH_HEAD | tar -x -C audios
+          fi
+          ls audios | wc -l
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar voz y ffmpeg
+        run: |
+          pip install --quiet edge-tts
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
+      - name: Generar audios y data.json
+        run: python scripts/generar_audios.py audios _site
+
+      - name: Guardar audios en la rama "audios" (sin historial, para no ocupar espacio)
+        run: |
+          cd audios
+          git init -q -b audios
+          git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -q --allow-empty -m "Audios $(date +%F)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" audios
+          rm -rf .git
+
+      - name: Montar la web
+        run: |
+          cp index.html app.js sw.js manifest.webmanifest icon-*.png _site/
+          cp -r audios _site/audios
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

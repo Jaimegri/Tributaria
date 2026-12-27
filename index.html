@@ -31,7 +31,7 @@ header h1{font-size:22px;margin:0;flex:1}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pair button{min-height:72px;border-radius:16px;background:var(--card2);font-size:21px;font-weight:700}
 .pair button.on{background:var(--acc);color:#10223a}
-#q{width:100%;font:18px inherit;padding:16px;border-radius:14px;border:0;margin-bottom:12px;-webkit-user-select:text;user-select:text}
+#q,#tok{width:100%;font:18px inherit;padding:16px;border-radius:14px;border:0;margin-bottom:12px;-webkit-user-select:text;user-select:text}
 #player{position:fixed;left:0;right:0;bottom:0;background:#071827;border-top:1px solid #23466a;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}
 #now{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sub{font-size:13px;color:var(--mute)}
@@ -40,6 +40,8 @@ header h1{font-size:22px;margin:0;flex:1}
 .ctr{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:8px}
 .ctr button{min-height:80px;border-radius:18px;background:var(--card);font-size:20px;font-weight:700}
 #bPlay{background:var(--acc);color:#10223a;font-size:34px}
+a{color:var(--acc)}
+.fuentes{margin-top:10px;font-size:15px;color:var(--mute)}.fuentes summary{min-height:36px;padding-top:6px}.fuentes ul{margin:4px 0 0;padding-left:20px}.fuentes li{margin:6px 0;-webkit-user-select:text;user-select:text}
 .vacio{color:var(--mute);text-align:center;padding:30px 0}
 </style>
 </head>
@@ -55,9 +57,9 @@ header h1{font-size:22px;margin:0;flex:1}
   <div id="sub">&nbsp;</div>
   <div id="bar"><div id="fill"></div></div>
   <div class="ctr">
-    <button id="bBack" aria-label="Retroceder 15 segundos">−15 s</button>
+    <button id="bBack" aria-label="Retroceder 30 segundos">−30 s</button>
     <button id="bPlay" aria-label="Reproducir o pausar">▶</button>
-    <button id="bFwd" aria-label="Adelantar 15 segundos">+15 s</button>
+    <button id="bFwd" aria-label="Adelantar 30 segundos">+30 s</button>
     <button id="bNext" aria-label="Siguiente audio">Sig. ⏭</button>
   </div>
 </div>
