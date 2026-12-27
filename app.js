@@ -36,6 +36,7 @@ function pintar() {
   if (vista === 'ajustes') { pintarAjustes(v); return; }
   if (!datos) { v.innerHTML = '<p class="vacio">Cargando…</p>'; return; }
   const aviso = datos.ejemplo ? '<span class="ejemplo">Datos de ejemplo</span>' : '';
+  const avisoError = datos.error ? '<p class="info">⚠ No se han podido cargar los contenidos. Si acabas de configurar GitHub, espera unos minutos y vuelve a abrir la app.</p>' : '';
 
   if (vista === 'inicio') {
     const temas = datos.temas;
@@ -43,7 +44,7 @@ function pintar() {
     const pendientes = temas.filter(t => !estado.oidos[t.id]).length;
     const ultima = datos.aeat[0];
     const avisoSync = estado.token ? '' : '<p class="info">⚠ Falta configurar GitHub en Ajustes: sin eso, los temas escuchados no pasarán al histórico.</p>';
-    v.innerHTML = `${aviso}${avisoSync}
+    v.innerHTML = `${aviso}${avisoError}${avisoSync}
       <p class="info">${datos.generado ? 'Actualizado el ' + fecha(datos.generado) : 'Aún sin contenido'}${temas.length ? ' · ' + (nuevos ? nuevos + (nuevos > 1 ? ' temas nuevos' : ' tema nuevo') + ' hoy' : 'mismos temas que ayer') : ''}${ultima ? ' · Última novedad AEAT: ' + fecha(ultima.fecha) : ''}</p>
       ${temas.length ? `
       <button class="big prim" data-acc="todos-corto">▶ Escuchar temas de hoy · cortos<small>Seguidos, ${pendientes ? 'empezando por los ' + pendientes + ' no escuchados' : 'todos ya escuchados'}</small></button>
@@ -254,7 +255,7 @@ fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
     datos.aeat.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
     pintar();
   })
-  .catch(() => { $('vista').innerHTML = '<p class="vacio">No se han podido cargar los contenidos. Comprueba la conexión.</p>'; });
+  .catch(() => { datos = { temas: [], aeat: [], historico: [], generado: null, error: true }; pintar(); });
 sincronizar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
